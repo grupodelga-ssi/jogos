@@ -424,7 +424,7 @@
       <div class="txt">
         <div class="kick">Semana da Segurança da Informação · Grupo Delga</div>
         <h1>Jogue, aprenda e proteja a Delga</h1>
-        <p>Cinco jogos rápidos sobre golpes, informação, IA, celular e riscos no escritório. Some pontos e dispute o ranking da semana.</p>
+        <p id="heroSub">Cinco jogos rápidos sobre golpes, informação, IA, celular e riscos no escritório. Some pontos e dispute o ranking da semana.</p>
         <div class="tags"><span>🥷 Golpes</span><span>🏭 Informação</span><span>🤖 IA</span><span>📱 Celular</span><span>🔎 Riscos</span></div>
         <div class="hashtag">#JuntosProtegendoADelga</div>
       </div>
@@ -645,9 +645,12 @@ const DIAS_TXT=['SEG 30/11','TER 01/12','QUA 02/12','QUI 03/12','SEX 04/12'];
 const DIAS_LONGO=['segunda-feira, 30/11','terça-feira, 01/12','quarta-feira, 02/12','quinta-feira, 03/12','sexta-feira, 04/12'];
 let difRelogio=0; const agora=()=>Date.now()+difRelogio;
 const modoTeste=()=>agora()<INICIO;
+/* pós-evento: ranking oficial fechado em 07/12; jogos abertos só para diversão até 11/12 */
+const ENCERRA=Date.parse('2026-12-07T00:00:00-03:00'), FECHA=Date.parse('2026-12-12T00:00:00-03:00');
+const encerrado=()=>agora()>=ENCERRA, fechado=()=>agora()>=FECHA;
 const liberaEm=id=>INICIO+(CAL[id]||0)*DIA_MS;
-const liberado=id=>modoTeste()||agora()>=liberaEm(id);
-const ehHoje=id=>!modoTeste()&&agora()>=liberaEm(id)&&agora()<liberaEm(id)+DIA_MS;
+const liberado=id=>!fechado()&&(modoTeste()||encerrado()||agora()>=liberaEm(id));
+const ehHoje=id=>!modoTeste()&&!encerrado()&&agora()>=liberaEm(id)&&agora()<liberaEm(id)+DIA_MS;
 const falta=ms=>{const m=Math.max(0,Math.ceil(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d}d ${h}h`:h?`${h}h ${String(mi).padStart(2,'0')}min`:`${mi} min`;};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -803,6 +806,7 @@ function montarPortal(){
   RAIZ().style.setProperty('--tema','#0C00FF');
   $('heroImg').style.backgroundImage=`url(${IMG.banner2})`; $('imgMascote').src=IMG.mascote;
   const t=$('avisoTeste'); if(!temGAS()&&!SP()&&!REM()){t.classList.remove('oculto');t.textContent='🧪 Modo demonstração: os resultados ficam salvos só neste navegador. Com o endereço da API configurado (config.js), tudo vai para a planilha do ranking.';} else t.classList.add('oculto');
+  if(encerrado()&&$('heroSub')) $('heroSub').textContent='Cinco jogos rápidos sobre golpes, informação, IA, celular e riscos no escritório. O ranking da semana já foi encerrado: agora é só diversão e aprendizado.';
   montarId(); montarJogos();
 }
 function montarJogos(){
@@ -813,18 +817,22 @@ function montarJogos(){
     const trava=lib?'':`<div class="trava"><div class="cadeado-g"><svg viewBox="0 0 48 56" width="54"><path d="M12 24v-8a12 12 0 0 1 24 0v8" fill="none" stroke="#ffcf33" stroke-width="6" stroke-linecap="round"/><rect x="4" y="22" width="40" height="32" rx="8" fill="#ffcf33"/><circle cx="24" cy="36" r="5" fill="#07074d"/><rect x="22" y="38" width="4" height="9" rx="2" fill="#07074d"/></svg></div><b>Libera ${DIAS_TXT[d].split(' ')[0].toLowerCase()==='seg'?'segunda':DIAS_LONGO[d].split(',')[0]}</b><span>${DIAS_TXT[d].split(' ')[1]} · faltam <em data-falta="${id}">${falta(liberaEm(id)-agora())}</em></span></div>`;
     return `<div class="jogo ${lib?'':'travado'} ${hoje?'hoje':''}" data-jogo="${id}"><div class="arte" style="background-image:url(${IMG[j.fundo]})"><span class="num">${DIAS_TXT[d]}</span>${hoje?'<span class="selo-hoje">NOVO HOJE</span>':''}<span class="tempo">⏱ ${j.duracao}</span><img src="${IMG[j.personagem]}" alt="">${trava}</div>
       <div class="inf"><h3>${esc(j.nome)}</h3><p>${esc(j.resumo)}</p><div class="pe"><span class="rec">${r!=null?'🏅 Seu recorde: <b>'+r+'</b>':esc(j.tema)}</span><button class="btn peq">${lib?'Jogar':'🔒 Em breve'}</button></div></div></div>`;}).join('');
-  const av=$('avisoCal'); if(av){ if(modoTeste()){av.className='aviso-cal teste';av.innerHTML=`🧪 <b>Período de testes:</b> todos os jogos liberados até <b>domingo, 29/11, às 23:59</b>. Na segunda o ranking é zerado e os jogos passam a liberar <b>um por dia</b>.`;}
+  const av=$('avisoCal'); if(av&&encerrado()){ av.className='aviso-cal'; av.innerHTML=fechado()?'🛡️ <b>A plataforma de jogos foi encerrada.</b> Obrigado por participar da Semana da Segurança da Informação 2026!':'🏁 <b>Ranking oficial encerrado.</b> Os jogos ficam abertos até <b>sexta, 11/12</b> para diversão e aprendizado — as partidas não contam mais pontos.'; }
+  else if(av){ if(modoTeste()){av.className='aviso-cal teste';av.innerHTML=`🧪 <b>Período de testes:</b> todos os jogos liberados até <b>domingo, 29/11, às 23:59</b>. Na segunda o ranking é zerado e os jogos passam a liberar <b>um por dia</b>.`;}
     else { const n=CONFIG.ordem.filter(liberado).length; av.className='aviso-cal';av.innerHTML=n<CONFIG.ordem.length?`📅 <b>${n} de ${CONFIG.ordem.length} jogos liberados.</b> Um jogo novo a cada dia; os anteriores continuam abertos para você melhorar sua pontuação.`:`🏁 <b>Todos os jogos liberados!</b> Melhore sua pontuação até o fim da semana.`; } }
+  if(fechado()) $('listaJogos').innerHTML=`<div class="fechado-card" style="grid-column:1/-1;background:#fff;border-radius:22px;padding:34px 28px;text-align:center;box-shadow:0 10px 30px rgba(7,7,77,.12)"><img src="${IMG.mascote}" alt="" style="width:150px;height:auto"><h3 style="margin:10px 0 6px;font-size:28px;color:#000099">Até a próxima edição!</h3><p style="margin:0;font-size:17px;color:#33335c">A plataforma de jogos da Semana da Segurança da Informação 2026 foi encerrada.<br>O Grupo Delga agradece a participação de todos. 🛡️</p></div>`;
+  $('bRanking').textContent=encerrado()?'🏆 Ranking final':'🏆 Ranking'; const fr=$('fRank'); if(fr) fr.textContent=encerrado()?'🏆 Ranking final':'🏆 Ver ranking';
   document.querySelectorAll('[data-jogo]').forEach(c=>c.onclick=()=>abrirJogo(c.dataset.jogo));
 }
 
 let libAntes=null;
-setInterval(()=>{ const est=CONFIG.ordem.map(liberado).join()+modoTeste();
+setInterval(()=>{ const est=CONFIG.ordem.map(liberado).join()+modoTeste()+encerrado()+fechado();
   if(libAntes!==null&&est!==libAntes&&!$('tPortal').classList.contains('oculto')) montarJogos();
   libAntes=est; document.querySelectorAll('[data-falta]').forEach(e=>e.textContent=falta(liberaEm(e.dataset.falta)-agora())); },20000);
 /* ---------- intro e jogo arcade ---------- */
 let atual=null, inst=null;
 async function abrirJogo(id){
+  if(fechado()){ toast('A plataforma de jogos foi encerrada. Obrigado por participar!'); return; }
   if(!liberado(id)){ const d=CAL[id]; toast('🔒 '+JOGOS[id].nome+' libera na '+DIAS_LONGO[d]+'.'); return; }
   if(!temJogador()){ toast('Antes de jogar, preencha quem está jogando.'); $('cardId').scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>$('fNome')&&$('fNome').focus(),400); return; }
   atual=JOGOS[id]; const j=atual; RAIZ().style.setProperty('--tema',j.cor);
@@ -883,6 +891,7 @@ function mostrarResultado(j,res){
   $('fLic').innerHTML=(res.licoes||[]).map(l=>`<div class="licao ${l.info?'info':l.ok?'':'erro'}" ${l.onclick?`data-i="${l.i}" style="cursor:pointer"`:''}><div class="n">${l.info?'i':l.ok?'✓':'!'}</div><div><b>${esc(l.t)}</b><span>${esc(l.d)}</span></div></div>`).join('');
   tela('tFim'); bip('fim'); if(st>=3) confete();
   if(res.depois) res.depois();
+  if(encerrado()){ const s=$('fSalvo'); if(s) s.textContent='Partida de treino: não conta para o ranking oficial (encerrado).'; return; }
   API.salvar({nome:jog.nome,matricula:jog.matricula,unidade:jog.unidade,setor:jog.setor,jogo:j.id,pontos:res.pontos,acertos:res.acertos||0,erros:res.erros||0,tempo:res.tempo||0,detalhe:res.detalhe||''})
     .then(r=>{const s=$('fSalvo');if(s)s.textContent=(r&&r.pendente)?'Sem conexão com o ranking agora: a partida ficou guardada neste aparelho e será enviada automaticamente.':(r&&r.tentativa>1&&j.id==='caca')?'Partida de treino registrada (no ranking vale a primeira).':'Resultado registrado no ranking.';})
     .catch(()=>{const s=$('fSalvo');if(s)s.textContent='Não foi possível salvar agora.';});
@@ -1079,6 +1088,17 @@ async function limparHistorico(){
   try{const j=await API.limpar(senhaInd,r.tudo); if(!j||!j.ok) throw new Error(j&&j.erro);
     toast('Histórico limpo. Cópia de segurança: '+j.backup,true); if(r.tudo&&!REM()){jog=null;} abrirRanking('ind');
   }catch(e){toast('Não foi possível limpar: '+((e&&e.message)||'erro'));abrirRanking('ind');}
+}
+
+/* ---------- aviso pós-evento (aparece ao abrir a plataforma) ---------- */
+function avisoEncerramento(){ if(!encerrado()) return;
+  const m=$('modal'); if(!m) return;
+  $('mTxt').style.whiteSpace='normal';
+  $('mTxt').innerHTML=fechado()
+    ?`<span style="display:block;text-align:center"><img src="${IMG.mascote}" alt="" style="width:110px;height:auto"></span><b style="font-size:22px;color:#000099">Até a próxima edição! 🛡️</b><br><br>A plataforma de jogos da Semana da Segurança da Informação 2026 foi encerrada. Muito obrigado por fazer parte — o Grupo Delga ficou muito feliz com a participação de todos!`
+    :`<span style="display:block;text-align:center"><img src="${IMG.mascote}" alt="" style="width:110px;height:auto"></span><b style="font-size:22px;color:#000099">Missão cumprida, time Delga! 🏆</b><br><br>Muito obrigado por fazer parte da Semana da Segurança da Informação. O Grupo Delga ficou muito feliz de ver tanta gente protegendo a Delga com a gente.<br><br>O ranking oficial foi fechado conforme o comunicado do RH, e os vencedores já foram definidos. Até <b>sexta, 11/12</b>, os jogos continuam abertos para você se divertir e aprender mais, mas as partidas não entram mais no ranking.`;
+  $('mSim').textContent='OK'; $('mNao').classList.add('oculto'); m.classList.remove('oculto');
+  $('mSim').onclick=()=>{ m.classList.add('oculto'); $('mTxt').style.whiteSpace=''; };
 }
 
 /* =====================================================================
@@ -1767,7 +1787,8 @@ $('cDica').onclick=dica;
 $('cSair').onclick=async()=>{if(await perguntar('Encerrar agora? Os riscos não encontrados contam como perdidos.','Encerrar','Continuar'))fim();};
 return {
   async iniciar(){let treino=false;
-    if(lsGet('ssi10_caca',{})[jog.matricula]){if(!await perguntar('Você já jogou a Caça aos Riscos. No ranking vale só a primeira partida. Jogar de novo como treino?','Jogar treino','Voltar'))return;treino=true;}
+    if(encerrado()) treino=true;
+    else if(lsGet('ssi10_caca',{})[jog.matricula]){if(!await perguntar('Você já jogou a Caça aos Riscos. No ranking vale só a primeira partida. Jogar de novo como treino?','Jogar treino','Voltar'))return;treino=true;}
     tela('tCaca');entrarTelaCheia();if(!await esperarHorizontal()){sairTelaCheia();montarPortal();tela('tPortal');return;}comecar(treino);},
   ativo:()=>!!EST.ativo,
   async sair(){if(EST.ativo){if(!await perguntar('Sair do jogo? A partida será encerrada e registrada.','Sair','Continuar'))return;fim();return;}sairTelaCheia();montarPortal();tela('tPortal');},
@@ -1800,7 +1821,7 @@ $('fVoltar').onclick=voltarPortal;
 $('rkVoltar').onclick=voltarPortal;
 if(SP()){ montarPortal(); $('cardId').innerHTML='<p class="sub">Conectando ao SharePoint…</p>';
   SP().iniciar().then(c=>{ if(c) jog=c; montarPortal(); }).catch(e=>{ SP().erro=(e&&e.message)||'Não foi possível conectar às listas do SharePoint.'; montarPortal(); });
-} else { montarPortal(); if(REM()) chamar('info').then(()=>{ montarPortal(); enviarFila(); }).catch(()=>{}); }
+} else { montarPortal(); if(REM()) chamar('info').then(()=>{ montarPortal(); if(!encerrado()) enviarFila(); else lsDel('ssi10_fila'); avisoEncerramento(); }).catch(()=>avisoEncerramento()); else avisoEncerramento(); }
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{});
 
 </script>
