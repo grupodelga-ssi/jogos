@@ -1094,9 +1094,9 @@ async function limparHistorico(){
 function avisoEncerramento(){ if(!encerrado()) return;
   const m=$('modal'); if(!m) return;
   $('mTxt').style.whiteSpace='normal';
-  $('mTxt').innerHTML=fechado()
-    ?`<span style="display:block;text-align:center"><img src="${IMG.mascote}" alt="" style="width:110px;height:auto"></span><b style="font-size:22px;color:#000099">Até a próxima edição! 🛡️</b><br><br>A plataforma de jogos da Semana da Segurança da Informação 2026 foi encerrada. Muito obrigado por fazer parte — o Grupo Delga ficou muito feliz com a participação de todos!`
-    :`<span style="display:block;text-align:center"><img src="${IMG.mascote}" alt="" style="width:110px;height:auto"></span><b style="font-size:22px;color:#000099">Missão cumprida, time Delga! 🏆</b><br><br>Muito obrigado por fazer parte da Semana da Segurança da Informação. O Grupo Delga ficou muito feliz de ver tanta gente protegendo a Delga com a gente.<br><br>O ranking oficial foi fechado conforme o comunicado do RH, e os vencedores já foram definidos. Até <b>sexta, 11/12</b>, os jogos continuam abertos para você se divertir e aprender mais, mas as partidas não entram mais no ranking.`;
+  $('mTxt').innerHTML=`<span style="display:block;text-align:center"><img src="${IMG.mascote}" alt="" style="width:96px;height:auto"></span><b style="font-size:21px;color:#000099">Obrigado, time Delga! 🏆</b><br><br>`+(fechado()
+    ?`A plataforma de jogos da Semana da Segurança da Informação foi encerrada. O Grupo Delga agradece a participação de todos!`
+    :`O Grupo Delga agradece a todos que participaram da Semana da Segurança da Informação.<br><br>O ranking oficial já foi encerrado, conforme o comunicado do RH. Até <b>sexta, 11/12</b>, os jogos seguem abertos para diversão e aprendizado, sem valer pontos.`);
   $('mSim').textContent='OK'; $('mNao').classList.add('oculto'); m.classList.remove('oculto');
   $('mSim').onclick=()=>{ m.classList.add('oculto'); $('mTxt').style.whiteSpace=''; };
 }
